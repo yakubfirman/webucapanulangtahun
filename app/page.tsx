@@ -1,65 +1,129 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useState } from "react";
+import { defaultBirthdayData } from "@/data/cards";
+import BackgroundParticles from "@/components/BackgroundParticles";
+import MusicPlayer from "@/components/MusicPlayer";
+
+import CardContainer from "@/components/CardContainer";
+import NextButton from "@/components/NextButton";
+import BackButton from "@/components/BackButton";
+import EditModal from "@/components/EditModal";
+import { Heart } from "lucide-react";
+
+export default function BirthdayPage() {
+  const [cardsData, setCardsData] = useState(defaultBirthdayData);
+  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+
+  const cards = cardsData.cards;
+  const currentCard = cards[currentCardIndex];
+
+  const handleNext = () => {
+    if (currentCardIndex < cards.length - 1) {
+      setDirection(1);
+      setCurrentCardIndex((prev) => prev + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentCardIndex > 0) {
+      setDirection(-1);
+      setCurrentCardIndex((prev) => prev - 1);
+    }
+  };
+
+  const handleSelectCard = (index: number) => {
+    setDirection(index > currentCardIndex ? 1 : -1);
+    setCurrentCardIndex(index);
+  };
+
+  const handleRestart = () => {
+    setDirection(-1);
+    setCurrentCardIndex(0);
+  };
+
+  const handleSaveCustomData = (newName: string, newSender: string, newDate: string) => {
+    setCardsData((prev) => ({
+      ...prev,
+      recipientName: newName,
+      senderName: newSender,
+      birthDate: newDate,
+    }));
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="relative h-[100dvh] flex flex-col justify-between overflow-hidden selection:bg-pink-200 selection:text-pink-900 py-4">
+      {/* Background Animated Floating Elements */}
+      <BackgroundParticles />
+
+      {/* Floating Music Audio Player */}
+      <MusicPlayer audioUrl={cardsData.audioUrl} />
+
+      {/* Header & Step Dots Navigation removed per user request */}
+
+      {/* Card Content deck with smooth transitions */}
+      <div className="flex-1 flex items-center justify-center my-4 min-h-0">
+        <CardContainer
+          card={currentCard}
+          direction={direction}
+          recipientName={cardsData.recipientName}
+          senderName={cardsData.senderName}
+          onNext={handleNext}
+          onRestart={handleRestart}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+      </div>
+
+      {/* Bottom Sticky Navigation Control Bar */}
+      <footer className="w-full max-w-xl mx-auto px-4 pb-4 z-20 flex flex-col items-center gap-3">
+        <div className="flex items-center justify-between w-full gap-3">
+          {/* Back Button */}
+          <div className="w-28 sm:w-32 flex justify-start">
+            {currentCardIndex > 0 && (
+              <BackButton onClick={handleBack} />
+            )}
+          </div>
+
+          {/* Next Button */}
+          <div className="flex-1 max-w-xs flex justify-center">
+            {currentCardIndex < cards.length - 1 ? (
+              <NextButton
+                onClick={handleNext}
+                label={currentCardIndex === 0 ? "Buka Ucapan ✨" : "Lanjut Kartu ➔"}
+              />
+            ) : (
+              <button
+                onClick={handleRestart}
+                className="py-2.5 sm:py-3 px-5 sm:px-6 rounded-full glass-button text-rose-700 font-bold text-[12px] sm:text-sm flex items-center gap-2 hover:bg-pink-100 transition-colors"
+              >
+                <span>Ulangi Ucapan 🔄</span>
+              </button>
+            )}
+          </div>
+
+          {/* Empty spacer or status indicator */}
+          <div className="w-28 sm:w-32 flex justify-end text-xs text-rose-400 font-medium">
+            <span className="hidden sm:inline">
+              {currentCardIndex + 1}/{cards.length}
+            </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Romantic Footer Text */}
+        <div className="flex items-center justify-center gap-1.5 text-[11px] text-rose-400 font-medium pt-1">
+          <span>Dibuat dengan</span>
+          <Heart className="w-3 h-3 text-rose-500 fill-rose-500 animate-heartbeat" />
+          <span>khusus untuk <strong className="text-rose-600 font-semibold">{cardsData.recipientName}</strong> oleh {cardsData.senderName}</span>
         </div>
-      </main>
-    </div>
+      </footer>
+
+      {/* Edit Data Modal Button */}
+      <EditModal
+        recipientName={cardsData.recipientName}
+        senderName={cardsData.senderName}
+        birthDate={cardsData.birthDate}
+        onSave={handleSaveCustomData}
+      />
+    </main>
   );
 }
